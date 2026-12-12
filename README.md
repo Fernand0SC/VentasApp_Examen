@@ -1,6 +1,6 @@
 # VentasApp – Gestión móvil del registro y validación de ventas
 
-Aplicación Android desarrollada para la asignatura **DSY1105 – Desarrollo de Aplicaciones Móviles** (Duoc UC), Evaluación Parcial 3.
+Aplicación Android desarrollada para la asignatura **DSY1105 – Desarrollo de Aplicaciones Móviles** (Duoc UC), EXAMEN TRANSVERSAL.
 
 ## Integrantes
 
@@ -148,4 +148,4 @@ git clone https://github.com/Fernand0SC/VentasApp_EV3.git
 4. Abrirla, modificar algún dato y guardar.
 5. Eliminar una venta con la papelera y confirmar: desaparece de la lista.
 6. Cerrar y reabrir la app: las ventas siguen en la lista.
-7. (Adicional) Entrar como **encargado**, revisar una venta y consultar su historial.
+7. (Adicional) Entrar como **encargado**, revisar una venta y consultar su historial.
