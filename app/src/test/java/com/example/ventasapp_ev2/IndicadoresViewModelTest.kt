@@ -58,4 +58,54 @@ class IndicadoresViewModelTest : StringSpec({
             viewModel.estado.value.error shouldBe "No se pudieron cargar los indicadores"
         }
     }
+
+    "la fecha del estado se recorta a los 10 primeros caracteres (yyyy-MM-dd)" {
+        runTest(dispatcher) {
+            val repositorio = mockk<IndicadoresRepository>()
+            coEvery { repositorio.obtener() } returns IndicadoresResponse(
+                uf = Indicador("uf", "Unidad de fomento", "2026-11-25T03:00:00.000Z", 39000.0),
+                dolar = Indicador("dolar", "Dólar observado", "2026-11-25T03:00:00.000Z", 950.5)
+            )
+
+            val viewModel = IndicadoresViewModel(repositorio)
+            advanceUntilIdle()
+
+            viewModel.estado.value.fecha shouldBe "2026-11-25"
+        }
+    }
+
+    "si la API no trae dólar ni UF, los valores quedan en null sin error" {
+        runTest(dispatcher) {
+            val repositorio = mockk<IndicadoresRepository>()
+            coEvery { repositorio.obtener() } returns IndicadoresResponse(uf = null, dolar = null)
+
+            val viewModel = IndicadoresViewModel(repositorio)
+            advanceUntilIdle()
+
+            viewModel.estado.value.cargando shouldBe false
+            viewModel.estado.value.dolar shouldBe null
+            viewModel.estado.value.uf shouldBe null
+            viewModel.estado.value.error shouldBe null
+        }
+    }
+
+    "cargar() después de un error vuelve a pedir los datos y se recupera" {
+        runTest(dispatcher) {
+            val repositorio = mockk<IndicadoresRepository>()
+            coEvery { repositorio.obtener() } throws IOException("sin internet") andThen IndicadoresResponse(
+                uf = Indicador("uf", "Unidad de fomento", "2026-11-25T03:00:00.000Z", 39000.0),
+                dolar = Indicador("dolar", "Dólar observado", "2026-11-25T03:00:00.000Z", 950.5)
+            )
+
+            val viewModel = IndicadoresViewModel(repositorio)
+            advanceUntilIdle()
+            viewModel.estado.value.error shouldBe "No se pudieron cargar los indicadores"
+
+            viewModel.cargar()
+            advanceUntilIdle()
+
+            viewModel.estado.value.error shouldBe null
+            viewModel.estado.value.dolar shouldBe 950.5
+        }
+    }
 })

@@ -22,10 +22,13 @@ import com.example.ventasapp_ev2.data.local.HistorialEntity
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
 
-class RevisionViewModel(app: Application) : AndroidViewModel(app) {
-
-    private val db = AppDatabase.getDatabase(app)
-    private val repository = RevisionRepository(db.ventaDao(), db.usuarioDao(), db.historialDao())
+class RevisionViewModel @JvmOverloads constructor(
+    app: Application,
+    // Para las pruebas unitariasss
+    private val repository: RevisionRepository = AppDatabase.getDatabase(app).let { db ->
+        RevisionRepository(db.ventaDao(), db.usuarioDao(), db.historialDao())
+    }
+) : AndroidViewModel(app) {
     private val _encargadoId = MutableStateFlow(0L)
 
     fun iniciarSesionDe(usuarioId: Long) {

@@ -24,12 +24,13 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class VentaViewModel(app: Application) : AndroidViewModel(app) {
-
-    private val repository = AppDatabase.getDatabase(app).let { db ->
+class VentaViewModel @JvmOverloads constructor(
+    app: Application,
+    // Para las pruebas unitarias
+    private val repository: VentaRepository = AppDatabase.getDatabase(app).let { db ->
         VentaRepository(db.ventaDao(), db.historialDao(), db.usuarioDao())
     }
-
+) : AndroidViewModel(app) {
     private val formatoFecha = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
 
     private val _usuarioId = MutableStateFlow(0L)

@@ -76,7 +76,7 @@ app/src/main/java/com/example/ventasapp_ev2/
 - Retrofit y Gson (consumo de API externa) y Corrutinas
 - Recursos nativos: cámara y galería de imágenes
 - Coil (visualización de imágenes)
-- Pruebas: JUnit, Kotest y MockK
+- Pruebas: Kotest, MockK y JUnit 5 (plataforma de ejecución)
 
 ## API externa
 
@@ -96,13 +96,29 @@ Archivos: `data/remote/IndicadoresApi.kt`, `data/remote/RetrofitInstance.kt`, `d
 
 ## Pruebas
 
-| Tipo | Clase | Ubicación |
-|------|-------|-----------|
-| View | `LoginScreenTest`, `MenuScreenTest` | `app/src/androidTest` (requieren emulador o celular) |
-| ViewModel | `LoginViewModelTest`, `IndicadoresViewModelTest` | `app/src/test` |
-| Repositorio | `RevisionRepositoryTest`, `IndicadoresRepositoryTest` | `app/src/test` |
+Se usan **Kotest** (estilo `StringSpec`), **MockK** y **kotlinx-coroutines-test**. En las pruebas unitarias los repositorios y DAOs se reemplazan por mocks, de modo que se prueba solo la lógica de cada capa, sin base de datos ni red.
 
-Para ejecutarlas: clic derecho sobre la carpeta `test` o `androidTest` en Android Studio → *Run Tests*.
+**Total: 90 pruebas unitarias** (`app/src/test`) y 2 pruebas de interfaz (`app/src/androidTest`).
+
+| Tipo | Clase | Pruebas | Qué verifica |
+|------|-------|:-------:|--------------|
+| View | `LoginScreenTest`, `MenuScreenTest` | – | Pantallas de login y menú (requieren emulador o celular, en `app/src/androidTest`) |
+| ViewModel | `VentaViewModelTest` | 22 | Validaciones del formulario (tipo, fecha, cliente, monto, código), guardado como borrador o recibida, código duplicado, carga de ventas y reglas para editar y eliminar (solo ventas propias y no validadas) |
+| ViewModel | `RevisionViewModelTest` | 18 | Filtros de la lista del encargado (código, estado, vendedor, fecha), validar, rechazar y solicitar corrección, observación obligatoria, bloqueo de ventas propias y manejo de errores de negocio |
+| ViewModel | `LoginViewModelTest` | 6 | Validación de usuario y clave, credenciales incorrectas y correctas, limpieza de errores |
+| ViewModel | `IndicadoresViewModelTest` | 5 | Estado con datos de la API, error de conexión, valores nulos, formato de fecha y recarga |
+| Repositorio | `RevisionRepositoryTest` | 10 | Reglas de revisión (solo el encargado, no sus propias ventas, solo estado Recibida, motivo obligatorio) y registro en el historial |
+| Repositorio | `AuthRepositoryTest` | 8 | Usuarios de prueba, clave guardada como hash SHA-256, inicio de sesión, usuario inactivo |
+| Repositorio | `VentaRepositoryTest` | 8 | Acción registrada en el historial al guardar, eliminación de la venta junto con su historial, código duplicado |
+| Repositorio | `IndicadoresRepositoryTest` | 2 | Respuesta de la API y propagación de errores |
+| Modelo | `EnumsModeloTest` | 5 | `EstadoVenta` y `Perfil`: conversión desde texto y valores por defecto |
+| Utilidad | `RespaldoUtilsTest` | 6 | Validación del respaldo fotográfico (archivo inexistente, vacío y tamaño máximo de 8 MB) |
+
+Para ejecutarlas: clic derecho sobre la carpeta `test` o `androidTest` en Android Studio → *Run Tests*, o por terminal:
+
+```bash
+./gradlew testDebugUnitTest
+```
 
 ## Cómo ejecutar el proyecto
 
@@ -132,4 +148,4 @@ git clone https://github.com/Fernand0SC/VentasApp_EV3.git
 4. Abrirla, modificar algún dato y guardar.
 5. Eliminar una venta con la papelera y confirmar: desaparece de la lista.
 6. Cerrar y reabrir la app: las ventas siguen en la lista.
-7. (Adicional) Entrar como **encargado**, revisar una venta y consultar su historial.
+7. (Adicional) Entrar como **encargado**, revisar una venta y consultar su historial.
